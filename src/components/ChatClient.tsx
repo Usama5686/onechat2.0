@@ -269,8 +269,16 @@ export default function ChatClient({
           );
         }
       )
-
-      .subscribe();
+      .subscribe((status) => {
+        console.log("💬 Chat channel status:", status);
+        if (status === "SUBSCRIBED") {
+          console.log("✅ Connected to realtime messages channel:", chatId);
+        } else if (status === "CLOSED") {
+          console.warn("⚠️ Chat channel closed:", chatId);
+        } else if (status === "CHANNEL_ERROR") {
+          console.error("❌ Chat channel error:", chatId);
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);

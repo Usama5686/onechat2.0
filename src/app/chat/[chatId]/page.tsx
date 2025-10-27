@@ -1,3 +1,5 @@
+// src/app/chat/[chatId]/page.tsx
+
 import { createClient } from "@/utils/supabase/server";
 import { getUserServer } from "@/utils/supabase/getUserServer";
 import { notFound } from "next/navigation";
