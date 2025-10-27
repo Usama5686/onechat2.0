@@ -4,10 +4,7 @@
 import { logoutAction } from "@/app/action";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import {
-  MagnifyingGlassIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
 import NewChatModalDialog from "./NewChatModalDialog";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -51,18 +48,19 @@ function Sidebar({ user }: { user: any }) {
   }, []);
 
   // ⚡ Subscribe to realtime chat changes
+  // 💬 Listen for new messages to refresh last message in sidebar
   useEffect(() => {
     const channel = supabase
-      .channel("wp_chats_realtime")
+      .channel("wp_messages_realtime")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "wp_chats" },
+        { event: "INSERT", schema: "public", table: "wp_messages" },
         (payload) => {
-          console.log("🧩 Chat Realtime update:", payload);
-          fetchChats();
+          console.log("💬 New message inserted:", payload);
+          fetchChats(); // refresh sidebar chats so last_message updates
         }
       )
-      .subscribe((status) => console.log("🔌 Sidebar channel:", status));
+      .subscribe((status) => console.log("🔌 Messages channel:", status));
 
     return () => {
       supabase.removeChannel(channel);
@@ -127,8 +125,8 @@ function Sidebar({ user }: { user: any }) {
         {/* Header */}
         <div className="flex items-center justify-between">
           <span className="font-extrabold text-lg sm:text-xl">Chats</span>
-          <ArrowTopRightOnSquareIcon
-            className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600 cursor-pointer"
+          <PlusIcon
+            className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600 cursor-pointer hover:text-green-700 transition transform duration-200"
             onClick={() =>
               (
                 document.getElementById(
