@@ -47,20 +47,19 @@ function Sidebar({ user }: { user: any }) {
     fetchChats();
   }, []);
 
-  // ⚡ Subscribe to realtime chat changes
-  // 💬 Listen for new messages to refresh last message in sidebar
+  // ⚡ Listen for chat updates (last_message / last_message_at)
   useEffect(() => {
     const channel = supabase
-      .channel("wp_messages_realtime")
+      .channel("wp_chats_realtime")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "wp_messages" },
+        { event: "UPDATE", schema: "public", table: "wp_chats" },
         (payload) => {
-          console.log("💬 New message inserted:", payload);
-          fetchChats(); // refresh sidebar chats so last_message updates
+          console.log("🧩 Chat updated:", payload);
+          fetchChats(); // refresh sidebar so latest message + order updates
         }
       )
-      .subscribe((status) => console.log("🔌 Messages channel:", status));
+      .subscribe((status) => console.log("🔌 Chat updates channel:", status));
 
     return () => {
       supabase.removeChannel(channel);

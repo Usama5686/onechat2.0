@@ -21,8 +21,8 @@ export async function GET() {
     .from("wp_chats")
     .select("*")
     .or(`user1_email.ilike.${email},user2_email.ilike.${email}`)
-    .order("last_message_at", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("last_message_at", { ascending: false });
+  // .order("created_at", { ascending: false });
 
   if (chatsError) {
     console.error(chatsError);
