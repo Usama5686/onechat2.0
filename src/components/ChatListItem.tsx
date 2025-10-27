@@ -24,9 +24,11 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
       chat.otherEmail
     )}&background=0D8ABC&color=fff`;
 
-  const lastMessage = typingUsers[chat.chat_id]
-    ? "typing..."
-    : chat.last_message || "No messages yet";
+  // const lastMessage = typingUsers[chat.chat_id]
+  //   ? "typing..."
+  //   : chat.last_message || "No messages yet";
+
+  const lastMessage = typingUsers[chat.chat_id] && "typing...";
 
   return (
     <Link
@@ -89,7 +91,7 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
             </div>
           </div>
           <div
-            className={`text-xs text-gray-500 truncate italic invisible ${
+            className={`text-xs text-gray-500 truncate italic ${
               typingUsers[chat.chat_id] ? "text-green-600" : ""
             }`}
           >
