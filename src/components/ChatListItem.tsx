@@ -89,7 +89,7 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
             </div>
           </div>
           <div
-            className={`text-xs text-gray-500 truncate italic ${
+            className={`text-xs text-gray-500 truncate italic invisible ${
               typingUsers[chat.chat_id] ? "text-green-600" : ""
             }`}
           >
