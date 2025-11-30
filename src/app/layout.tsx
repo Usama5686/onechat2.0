@@ -1,6 +1,28 @@
 // src/app/layout.tsx
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
+import localFont from "next/font/local";
+
+const spaceGrotesk = localFont({
+  src: [
+    {
+      path: "../../public/fonts/SpaceGrotesk-Light.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/SpaceGrotesk-Medium.ttf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/SpaceGrotesk-Bold.ttf",
+      weight: "800",
+      style: "normal",
+    },
+  ],
+  variable: "--space-grotesk-font",
+});
 
 export default function RootLayout({
   children,
@@ -8,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning>
+    <html suppressHydrationWarning className={spaceGrotesk.variable}>
       <body suppressHydrationWarning>
         {children}
         <Toaster position="top-center" toastOptions={{ duration: 3000 }} />

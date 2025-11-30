@@ -9,26 +9,15 @@ import React from "react";
 interface ChatListItemProps {
   chat: any;
   pathname: string;
-  typingUsers: Record<string, boolean>;
 }
 
-const ChatListItem: React.FC<ChatListItemProps> = ({
-  chat,
-  pathname,
-  typingUsers,
-}) => {
+const ChatListItem: React.FC<ChatListItemProps> = ({ chat, pathname }) => {
   const isActive = pathname === `/chat/${chat.chat_id}`;
   const avatarSrc =
     chat.avatar_url ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      chat.otherEmail
+      chat.other_email
     )}&background=0D8ABC&color=fff`;
-
-  // const lastMessage = typingUsers[chat.chat_id]
-  //   ? "typing..."
-  //   : chat.last_message || "No messages yet";
-
-  const lastMessage = typingUsers[chat.chat_id] && "typing...";
 
   return (
     <Link
@@ -44,7 +33,7 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
         <div className="relative w-12 h-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
           <Image
             src={avatarSrc}
-            alt={chat.otherEmail}
+            alt={chat.other_email}
             fill
             className="object-cover rounded-full"
           />
@@ -54,21 +43,11 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-center">
             <div className="font-semibold text-gray-800 text-[15px] truncate">
-              {chat.otherEmail}
+              {chat.other_email}
             </div>
             <div className="text-[10px] text-gray-400">
               {/* you can add formatTimestamp here */}
             </div>
-          </div>
-
-          <div
-            className={`truncate text-xs ${
-              typingUsers[chat.chat_id]
-                ? "text-green-600 italic"
-                : "text-gray-500"
-            }`}
-          >
-            {lastMessage}
           </div>
         </div>
       </div>
@@ -78,7 +57,7 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
         <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gray-200">
           <Image
             src={avatarSrc}
-            alt={chat.otherEmail}
+            alt={chat.other_email}
             fill
             className="rounded-full object-cover"
           />
@@ -87,15 +66,8 @@ const ChatListItem: React.FC<ChatListItemProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-center">
             <div className="font-medium text-sm truncate text-gray-800">
-              {chat.otherEmail}
+              {chat.other_email}
             </div>
-          </div>
-          <div
-            className={`text-xs text-gray-500 truncate italic ${
-              typingUsers[chat.chat_id] ? "text-green-600" : ""
-            }`}
-          >
-            {lastMessage}
           </div>
         </div>
       </div>

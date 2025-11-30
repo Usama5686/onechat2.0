@@ -2,9 +2,12 @@
 
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { getBrowserClient } from "@/utils/supabase/browserSingleton";
 
-const supabase = createClient();
+// import { createClient } from "@/utils/supabase/client";
+
+const supabase = getBrowserClient();
+// const supabase = createClient();
 
 export default function LoginButton() {
   const loginWithGoogle = async () => {

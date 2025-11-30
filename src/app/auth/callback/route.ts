@@ -56,6 +56,7 @@ export async function GET(request: Request) {
       }
 
       // ✅ Handle redirect
+      //  ! 1
       const forwardedHost = request.headers.get("x-forwarded-host");
       const isLocalEnv = process.env.NODE_ENV === "development";
       if (isLocalEnv) {
@@ -65,6 +66,7 @@ export async function GET(request: Request) {
       } else {
         return NextResponse.redirect(`${origin}${next}`);
       }
+      // ! 1
     }
   }
 

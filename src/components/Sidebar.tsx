@@ -6,22 +6,22 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
 import NewChatModalDialog from "./NewChatModalDialog";
-import Link from "next/link";
 import toast from "react-hot-toast";
-import { createClient } from "@/utils/supabase/client";
+// import { createClient } from "@/utils/supabase/client";
 import dayjs from "dayjs"; // ✅ for time formatting
 import relativeTime from "dayjs/plugin/relativeTime";
 import { usePathname } from "next/navigation";
 import ChatListItem from "./ChatListItem";
+import { getBrowserClient } from "@/utils/supabase/browserSingleton";
 dayjs.extend(relativeTime);
 
 function Sidebar({ user }: { user: any }) {
   const pathname = usePathname();
 
-  const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
   const [chats, setChats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
+  // const supabase = createClient();
+  const supabase = getBrowserClient();
 
   // 🧠 Fetch chats
   const fetchChats = async () => {
@@ -50,71 +50,17 @@ function Sidebar({ user }: { user: any }) {
   // ⚡ Listen for chat updates (last_message / last_message_at)
   useEffect(() => {
     const channel = supabase
-      .channel("wp_chats_realtime")
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "wp_chats" },
-        (payload) => {
-          console.log("🧩 Chat updated:", payload);
-          fetchChats(); // refresh sidebar so latest message + order updates
-        }
-      )
-      .subscribe((status) => console.log("🔌 Chat updates channel:", status));
+      .channel("chat-updates")
+      .on("broadcast", { event: "chat_updated" }, (payload: any) => {
+        console.log("🧩 Chat updated:", payload);
+        fetchChats(); // refresh sidebar so latest message + order updates
+      })
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
   }, [supabase]);
-
-  // 👇 Typing status listener (lightweight broadcast)
-  useEffect(() => {
-    const channel = supabase.channel("global-typing");
-
-    channel.on("broadcast", { event: "typing" }, (payload) => {
-      const { chat_id, sender, isTyping } = payload.payload;
-
-      // skip if current user is sender
-      if (sender === user.email) return;
-
-      setTypingUsers((prev) => ({
-        ...prev,
-        [chat_id]: isTyping,
-      }));
-
-      // auto-remove typing after 5 seconds to avoid stuck state
-      if (isTyping) {
-        setTimeout(() => {
-          setTypingUsers((prev) => ({
-            ...prev,
-            [chat_id]: false,
-          }));
-        }, 2000);
-      }
-    });
-
-    channel.subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [supabase, user.email]);
-
-  // 🕒 Helper: format timestamp (same-day = time, else = date)
-  // const formatTimestamp = (ts: string | null) => {
-  //   if (!ts) return "";
-  //   const date = dayjs(ts);
-  //   const now = dayjs();
-
-  //   if (date.isSame(now, "day")) {
-  //     return date.format("h:mm A"); // same day → show time
-  //   } else if (date.isSame(now.subtract(1, "day"), "day")) {
-  //     return "Yesterday";
-  //   } else if (now.diff(date, "day") < 7) {
-  //     return date.format("ddd"); // show weekday
-  //   } else {
-  //     return date.format("MMM D"); // e.g., Oct 25
-  //   }
-  // };
 
   return (
     <div>
@@ -157,12 +103,7 @@ function Sidebar({ user }: { user: any }) {
           <p className="text-gray-500 text-sm">No chats yet</p>
         ) : (
           chats.map((chat) => (
-            <ChatListItem
-              key={chat.chat_id}
-              chat={chat}
-              pathname={pathname}
-              typingUsers={typingUsers}
-            />
+            <ChatListItem key={chat.chat_id} chat={chat} pathname={pathname} />
           ))
         )}
       </div>

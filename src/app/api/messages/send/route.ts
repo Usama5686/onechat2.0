@@ -6,9 +6,7 @@ import { getUserServer } from "@/utils/supabase/getUserServer";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { chat_id, content } = body;
-
+    const { chat_id, content } = await req.json();
     if (!chat_id || !content) {
       return NextResponse.json(
         { success: false, message: "chat_id and content required" },
@@ -25,8 +23,9 @@ export async function POST(req: Request) {
     }
 
     const supabase = await createClient();
+    const now = new Date().toISOString();
 
-    // Ensure user exists in wp_users
+    // 1️⃣ Ensure user exists (safe + supported)
     const { data: existingUser } = await supabase
       .from("wp_users")
       .select("user_id")
@@ -36,56 +35,60 @@ export async function POST(req: Request) {
     if (!existingUser) {
       const { error: insertUserError } = await supabase
         .from("wp_users")
-        .insert([
-          {
-            user_id: user.id,
-            email: user.email,
-            avatar_url:
-              user.user_metadata.avatar_url ||
-              user.user_metadata.picture ||
-              null,
-          },
-        ]);
+        .insert({
+          user_id: user.id,
+          email: user.email,
+          avatar_url:
+            user.user_metadata.avatar_url || user.user_metadata.picture || null,
+        });
+
       if (insertUserError) throw new Error(insertUserError.message);
     }
 
-    // Insert message
-    const { error: insertError } = await supabase.from("wp_messages").insert({
+    // 2️⃣ Insert message
+    const { error: insertMsgErr } = await supabase.from("wp_messages").insert({
       chat_id,
       sender_id: user.id,
       sender_email: user.email,
       content,
     });
-    if (insertError) throw new Error(insertError.message);
 
-    // Update chat
-    const { error: updateError } = await supabase
+    if (insertMsgErr) throw new Error(insertMsgErr.message);
+
+    // 3️⃣ Update chat latest message
+    const { error: updateChatErr } = await supabase
       .from("wp_chats")
       .update({
         last_message: content,
-        last_message_at: new Date().toISOString(),
+        last_message_at: now,
       })
       .eq("chat_id", chat_id);
-    if (updateError) throw new Error(updateError.message);
 
-    // ✅ Update user last active time (safe)
-    const { error: lastActiveError } = await supabase
+    if (updateChatErr) throw new Error(updateChatErr.message);
+
+    // 4️⃣ Broadcast sidebar update
+    await supabase.channel("chat-updates").send({
+      type: "broadcast",
+      event: "chat_updated",
+      payload: { chat_id },
+    });
+
+    // 5️⃣ Update last active (do not await)
+    supabase
       .from("wp_users")
-      .update({ last_active_at: new Date() })
+      .update({ last_active_at: now })
       .eq("user_id", user.id);
-
-    if (lastActiveError) throw new Error(lastActiveError.message);
 
     return NextResponse.json({
       success: true,
-      message: "Message sent successfully",
+      message: "Message sent",
     });
-  } catch (error: any) {
-    console.error("Error sending message:", error);
+  } catch (err: any) {
+    console.error("SEND ERROR:", err);
     return NextResponse.json(
       {
         success: false,
-        message: error.message || "Unexpected error while sending message",
+        message: err.message || "Unexpected error",
       },
       { status: 500 }
     );
