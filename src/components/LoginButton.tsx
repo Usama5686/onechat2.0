@@ -3,6 +3,7 @@
 "use client";
 
 import { getBrowserClient } from "@/utils/supabase/browserSingleton";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
 // import { createClient } from "@/utils/supabase/client";
 
@@ -22,12 +23,26 @@ export default function LoginButton() {
 
   return (
     <>
-      <button
-        onClick={loginWithGoogle}
-        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-      >
-        Sign in with Google
-      </button>
+      <div>
+        <button
+          onClick={loginWithGoogle}
+          className="
+      bg-black text-white px-6 py-2 rounded-full font-medium 
+      hover:bg-gray-800 transition-all cursor-pointer
+      shadow-lg shadow-gray-400 
+      flex items-center gap-2 transform hover:px-10 duration-300
+      group hover:shadow-xl
+    "
+        >
+          Get Started
+          <ArrowRightIcon
+            className="
+        w-5 h-5 inline-block ml-2 transition-all duration-300
+        group-hover:translate-x-2
+      "
+          />
+        </button>
+      </div>
     </>
   );
 }
