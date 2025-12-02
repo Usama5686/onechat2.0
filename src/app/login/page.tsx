@@ -1,19 +1,26 @@
 // src/app/login/page.tsx
+"use client";
+import { getBrowserClient } from "@/utils/supabase/browserSingleton";
 
-import LoginButton from "@/components/LoginButton";
-import { getUserServer } from "@/utils/supabase/getUserServer";
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, CheckIcon } from "@heroicons/react/24/outline";
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
+
 // import { createClient } from "@/utils/supabase/client";
 
-export default async function LoginPage() {
-  const { user } = await getUserServer();
+export default function LoginPage() {
+  const supabase = getBrowserClient();
 
-  if (user) {
-    redirect("/chat");
-  }
+  const loginWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    if (error) console.error("Login error:", error.message);
+  };
+
   return (
     <div className="h-screen flex flex-col items-center justify-center gap-16 px-4 bg-[#F5F1EB]">
       {/* Heading */}
@@ -76,7 +83,27 @@ export default async function LoginPage() {
           </div>
         </div>
       </div>
-      <LoginButton />
+      {/* <LoginButton /> */}
+      <div>
+        <button
+          onClick={loginWithGoogle}
+          className="
+      bg-black text-white px-6 py-2 rounded-full font-medium 
+      hover:bg-gray-800 transition-all cursor-pointer
+      shadow-lg shadow-gray-400 
+      flex items-center gap-2 transform hover:px-10 duration-300
+      group hover:shadow-xl
+    "
+        >
+          Get Started
+          <ArrowRightIcon
+            className="
+        w-5 h-5 inline-block ml-2 transition-all duration-300
+        group-hover:translate-x-2
+      "
+          />
+        </button>
+      </div>
       <Link
         href="https://usamabar.framer.website/"
         className="underline text-gray-400 hover:text-gray-700"
