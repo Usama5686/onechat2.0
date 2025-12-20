@@ -1,3 +1,4 @@
+// src/app/chat/layout.tsx
 import DrawerLayout from "@/components/DrawerLayout";
 import Sidebar from "@/components/Sidebar";
 import { getUserServer } from "@/utils/supabase/getUserServer";

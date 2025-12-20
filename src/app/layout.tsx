@@ -2,6 +2,7 @@
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import localFont from "next/font/local";
+import { TypingProvider } from "@/context/TypingContext";
 
 const spaceGrotesk = localFont({
   src: [
@@ -32,7 +33,7 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning className={spaceGrotesk.variable}>
       <body suppressHydrationWarning>
-        {children}
+        <TypingProvider>{children}</TypingProvider>
         <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
       </body>
     </html>

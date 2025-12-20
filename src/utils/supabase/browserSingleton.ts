@@ -1,3 +1,5 @@
+// src/utils/supabase/browserSingleton.ts
+
 import { createBrowserClient } from "@supabase/ssr";
 
 let browserClient: any = null;
