@@ -4,12 +4,13 @@ import { createClient } from "@/utils/supabase/server";
 import { getUserServer } from "@/utils/supabase/getUserServer";
 import { notFound } from "next/navigation";
 import ChatClient from "@/components/ChatClient";
-
 export default async function ChatDetailPage({
   params,
 }: {
-  params: { chatId: string };
+  params: Promise<{ chatId: string }>;
 }) {
+  const { chatId } = await params;
+
   const { user } = await getUserServer();
   if (!user) return notFound();
 
@@ -18,7 +19,7 @@ export default async function ChatDetailPage({
   const { data: chat } = await supabase
     .from("wp_chats")
     .select("*")
-    .eq("chat_id", params.chatId)
+    .eq("chat_id", chatId)
     .single();
 
   if (!chat) return notFound();
@@ -27,7 +28,6 @@ export default async function ChatDetailPage({
   const otherEmail =
     chat.user1_email === currentEmail ? chat.user2_email : chat.user1_email;
 
-  // ✅ Get avatar of the other person
   const { data: otherUser } = await supabase
     .from("wp_users")
     .select("avatar_url")
@@ -36,10 +36,10 @@ export default async function ChatDetailPage({
 
   return (
     <ChatClient
-      chatId={params.chatId}
+      chatId={chatId}
       currentEmail={currentEmail}
       otherEmail={otherEmail}
-      avatarUrl={otherUser?.avatar_url || null} // ✅ add this line
+      avatarUrl={otherUser?.avatar_url || null}
     />
   );
 }

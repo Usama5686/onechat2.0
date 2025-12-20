@@ -51,6 +51,7 @@ const ChatListItem: React.FC<ChatListItemProps> = ({ chat, pathname }) => {
       className={`block transition-all duration-200 ${
         isActive ? "bg-gray-100" : "hover:bg-gray-100 active:bg-gray-200"
       } rounded-xl`}
+      onClick={() => console.log("CHAT ID:", chat.chat_id)}
     >
       {/* ===============================
           🟢 MOBILE VIEW (<640px)

@@ -146,7 +146,7 @@ function Sidebar({ user }: { user: any }) {
           />
 
           {/* New chat modal */}
-          <NewChatModalDialog />
+          <NewChatModalDialog onChatCreated={fetchChats} />
         </div>
 
         {/* Search input (UI only) */}

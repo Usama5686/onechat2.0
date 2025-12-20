@@ -2,6 +2,8 @@
 
 "use client";
 
+import { useRouter } from "next/navigation";
+
 // ===============================
 // React imports
 // ===============================
@@ -11,7 +13,8 @@ import React, { useState } from "react";
 // New chat modal dialog component
 // Allows user to create a new chat by entering an email
 // ===============================
-function NewChatModalDialog() {
+function NewChatModalDialog({ onChatCreated }: { onChatCreated?: () => void }) {
+  const router = useRouter();
   // Loading state for create chat action
   const [loading, setLoading] = useState(false);
 
@@ -50,8 +53,9 @@ function NewChatModalDialog() {
       if (res.ok) {
         // Chat created successfully
         console.log("✅ Chat created:", data.chat);
+        onChatCreated?.(); // 🔥 notify sidebar
+        router.push(`/chat/${data.chat.chat_id}`);
 
-        // Close modal dialog
         (
           document.getElementById("new_chat_modal") as HTMLDialogElement
         )?.close();
